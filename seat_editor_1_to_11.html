@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>좌석 배치 편집기 1~11번 테이블</title>
+<style>
+  :root{
+    --navy:#153d7a;
+    --blue:#2f80d1;
+    --lightblue:#eef5ff;
+    --peach:#f8e4da;
+    --cream:#f4e7b8;
+    --bg:#f7f8fa;
+    --line:#d8e1ef;
+    --text:#183153;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Pretendard","Noto Sans KR",system-ui,sans-serif;background:var(--bg);color:var(--text)}
+  .wrap{display:grid;grid-template-columns:360px 1fr;min-height:100vh}
+  .panel{background:#fff;border-right:1px solid var(--line);padding:20px;overflow:auto}
+  .canvas-wrap{padding:24px;overflow:auto}
+  h1{margin:0 0 10px;font-size:24px;color:var(--navy)}
+  .desc{margin:0 0 16px;color:#546b8c;line-height:1.5;font-size:14px}
+  .stage{width:min(760px,90%);margin:0 auto 28px;background:#edf3fb;border:4px solid var(--navy);color:var(--navy);border-radius:24px;text-align:center;font-weight:800;font-size:44px;line-height:1;padding:18px 20px}
+  .layout-title{font-size:30px;font-weight:800;color:var(--navy);margin:0 0 6px}
+  .layout-sub{font-size:16px;color:#6a7f9d;margin:0 0 22px}
+  .line{height:1px;background:var(--line);margin:16px 0 24px}
+  .rows{display:flex;flex-direction:column;gap:56px;align-items:center;min-width:1180px;padding-bottom:24px}
+  .row{display:flex;gap:34px;justify-content:center;align-items:flex-start;flex-wrap:nowrap}
+  .table-node{position:relative;width:190px;height:190px;border-radius:50%;border:4px solid var(--blue);background:var(--peach);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.05)}
+  .table-node.vip{background:var(--cream)}
+  .table-node.selected{outline:8px solid rgba(47,128,209,.15)}
+  .table-label{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:12px}
+  .table-label .num{font-size:52px;font-weight:900;color:var(--navy);line-height:1}
+  .table-label .meta{font-size:17px;color:#4b668d;font-weight:700;line-height:1.2}
+  .seat-dot{position:absolute;left:50%;top:50%;width:70px;min-height:44px;padding:6px 8px;border:3px dotted var(--blue);background:rgba(255,255,255,.95);border-radius:999px;transform-origin:center center;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--navy);font-weight:700;font-size:13px;line-height:1.15;white-space:normal;word-break:keep-all}
+  .seat-dot.small{font-size:12px}
+  .seat-dot.active{background:#eaf3ff;border-style:solid}
+  .field{margin-bottom:14px}
+  label{display:block;font-size:13px;font-weight:700;color:#4e6486;margin-bottom:6px}
+  select,input,textarea,button{font:inherit}
+  select,input,textarea{width:100%;padding:10px 12px;border:1px solid #cfd9e8;border-radius:10px;background:#fff}
+  textarea{min-height:72px;resize:vertical}
+  button{border:0;background:var(--navy);color:#fff;padding:10px 14px;border-radius:10px;font-weight:700;cursor:pointer}
+  button.secondary{background:#eef3fa;color:var(--navy);border:1px solid #cfd9e8}
+  .btns{display:flex;gap:8px;flex-wrap:wrap}
+  .seat-list{display:flex;flex-direction:column;gap:8px;max-height:58vh;overflow:auto;padding-right:4px}
+  .seat-item{display:grid;grid-template-columns:68px 1fr;gap:8px;align-items:center}
+  .seat-tag{font-size:12px;font-weight:800;color:var(--navy);background:#eef4ff;border-radius:8px;padding:8px 6px;text-align:center}
+  .hint{font-size:12px;color:#7a8ea9;line-height:1.45}
+  .status{margin-top:10px;font-size:12px;color:#5d7698}
+  @media (max-width: 1100px){
+    .wrap{grid-template-columns:1fr}
+    .panel{border-right:0;border-bottom:1px solid var(--line)}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <aside class="panel">
+    <h1>좌석 배치 편집기</h1>
+    <p class="desc">앞줄은 <strong>1~5번 테이블</strong>, 둘째 줄은 <strong>6~11번 테이블</strong>입니다. 모든 테이블의 좌석 이름을 입력할 수 있습니다.</p>
+
+    <div class="field">
+      <label for="tableSelect">편집할 테이블</label>
+      <select id="tableSelect"></select>
+    </div>
+
+    <div class="field">
+      <label for="seatCount">좌석 수</label>
+      <input id="seatCount" type="number" min="1" max="16" />
+    </div>
+
+    <div class="field btns">
+      <button id="applyCountBtn">좌석 수 적용</button>
+      <button id="resetTableBtn" class="secondary">현재 테이블 초기화</button>
+    </div>
+
+    <div class="line"></div>
+
+    <div class="field">
+      <label>좌석별 이름 입력</label>
+      <div id="seatList" class="seat-list"></div>
+    </div>
+
+    <div class="line"></div>
+
+    <div class="btns">
+      <button id="saveBtn">브라우저에 저장</button>
+      <button id="downloadJsonBtn" class="secondary">JSON 내보내기</button>
+      <button id="downloadPngBtn" class="secondary">PNG 저장</button>
+    </div>
+    <div class="field" style="margin-top:12px;">
+      <label for="uploadJson">JSON 불러오기</label>
+      <input id="uploadJson" type="file" accept="application/json" />
+    </div>
+    <p class="hint">- 좌석 번호는 12시 방향부터 시계 방향입니다.<br>- 이름이 길면 화면에서 자동으로 2줄 이상 줄바꿈됩니다.<br>- PNG 저장은 현재 보이는 배치도를 이미지로 저장합니다.</p>
+    <p id="status" class="status">준비 완료</p>
+  </aside>
+
+  <main class="canvas-wrap">
+    <div class="layout-title">내빈 테이블 좌석 배치도</div>
+    <div class="layout-sub">앞줄: 1~5번 테이블 · 둘째 줄: 6~11번 테이블</div>
+    <div class="stage">무대</div>
+    <div class="line"></div>
+
+    <div id="captureArea" style="background:#fff;border-radius:20px;padding:28px;box-shadow:0 8px 30px rgba(0,0,0,.04);">
+      <div class="rows" id="rows"></div>
+    </div>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script>
+const STORAGE_KEY = 'sasw_seat_editor_1_to_11_v1';
+const defaultSeatCount = 10;
+
+const state = {
+  selectedTable: 1,
+  tables: {}
+};
+
+for(let i=1;i<=11;i++){
+  state.tables[i] = { seatCount: defaultSeatCount, seats: Array.from({length: defaultSeatCount}, ()=>'') };
+}
+
+const rowMap = [ [1,2,3,4,5], [6,7,8,9,10,11] ];
+
+const tableSelect = document.getElementById('tableSelect');
+const seatCountInput = document.getElementById('seatCount');
+const seatList = document.getElementById('seatList');
+const rowsEl = document.getElementById('rows');
+const statusEl = document.getElementById('status');
+
+function setStatus(msg){ statusEl.textContent = msg; }
+
+function loadStorage(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return;
+    const parsed = JSON.parse(raw);
+    if(parsed && parsed.tables){
+      Object.assign(state.tables, parsed.tables);
+      if(parsed.selectedTable) state.selectedTable = parsed.selectedTable;
+    }
+  }catch(e){ console.warn(e); }
+}
+
+function saveStorage(){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify({ selectedTable: state.selectedTable, tables: state.tables }));
+  setStatus('브라우저에 저장되었습니다.');
+}
+
+function ensureSeatArray(tableNo){
+  const table = state.tables[tableNo];
+  const count = Number(table.seatCount)||defaultSeatCount;
+  if(!Array.isArray(table.seats)) table.seats = [];
+  while(table.seats.length < count) table.seats.push('');
+  table.seats = table.seats.slice(0, count);
+}
+
+function renderSelect(){
+  tableSelect.innerHTML = '';
+  for(let i=1;i<=11;i++){
+    const opt = document.createElement('option');
+    opt.value = i;
+    opt.textContent = `${i}번 테이블`;
+    if(i===state.selectedTable) opt.selected = true;
+    tableSelect.appendChild(opt);
+  }
+}
+
+function renderSeatEditor(){
+  const table = state.tables[state.selectedTable];
+  ensureSeatArray(state.selectedTable);
+  seatCountInput.value = table.seatCount;
+  seatList.innerHTML = '';
+  table.seats.forEach((name, idx)=>{
+    const item = document.createElement('div');
+    item.className = 'seat-item';
+    const tag = document.createElement('div');
+    tag.className = 'seat-tag';
+    tag.textContent = `좌석 ${String(idx+1).padStart(2,'0')}`;
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.placeholder = '이름 입력';
+    input.value = name;
+    input.addEventListener('input', ()=>{
+      table.seats[idx] = input.value;
+      renderLayout();
+    });
+    item.appendChild(tag);
+    item.appendChild(input);
+    seatList.appendChild(item);
+  });
+}
+
+function createSeatDot(name, idx, total, isActive){
+  const angle = (-90 + (360/total)*idx) * Math.PI/180;
+  const radius = total <= 6 ? 118 : total <= 10 ? 136 : 148;
+  const x = Math.cos(angle)*radius;
+  const y = Math.sin(angle)*radius;
+  const dot = document.createElement('div');
+  dot.className = 'seat-dot' + ((name && name.length > 10) ? ' small':'') + (isActive ? ' active':'');
+  dot.style.transform = `translate(calc(-50% + ${x}px), calc(-50% + ${y}px))`;
+  dot.innerHTML = `<div><div style="font-size:12px;font-weight:800;color:#4f6d99;margin-bottom:3px;">좌석 ${String(idx+1).padStart(2,'0')}</div><div>${(name||'이름 입력').replace(/\n/g,'<br>')}</div></div>`;
+  return dot;
+}
+
+function renderLayout(){
+  rowsEl.innerHTML = '';
+  rowMap.forEach((rowNums, rowIndex)=>{
+    const row = document.createElement('div');
+    row.className = 'row';
+    rowNums.forEach(tableNo=>{
+      const table = state.tables[tableNo];
+      ensureSeatArray(tableNo);
+      const node = document.createElement('div');
+      node.className = 'table-node' + (tableNo===3 ? ' vip':'') + (tableNo===state.selectedTable ? ' selected':'');
+      node.addEventListener('click', ()=>{
+        state.selectedTable = tableNo;
+        renderAll();
+      });
+      const label = document.createElement('div');
+      label.className = 'table-label';
+      label.innerHTML = `<div class="num">${tableNo}번</div><div class="meta">${table.seatCount}석</div>`;
+      node.appendChild(label);
+      table.seats.forEach((name, idx)=> node.appendChild(createSeatDot(name, idx, table.seatCount, tableNo===state.selectedTable)));
+      row.appendChild(node);
+    });
+    rowsEl.appendChild(row);
+  });
+}
+
+function renderAll(){
+  renderSelect();
+  renderSeatEditor();
+  renderLayout();
+}
+
+tableSelect.addEventListener('change', ()=>{
+  state.selectedTable = Number(tableSelect.value);
+  renderAll();
+});
+
+document.getElementById('applyCountBtn').addEventListener('click', ()=>{
+  const count = Math.max(1, Math.min(16, Number(seatCountInput.value)||defaultSeatCount));
+  state.tables[state.selectedTable].seatCount = count;
+  ensureSeatArray(state.selectedTable);
+  renderAll();
+  setStatus(`${state.selectedTable}번 테이블 좌석 수를 ${count}석으로 적용했습니다.`);
+});
+
+document.getElementById('resetTableBtn').addEventListener('click', ()=>{
+  state.tables[state.selectedTable] = { seatCount: defaultSeatCount, seats: Array.from({length: defaultSeatCount}, ()=>'') };
+  renderAll();
+  setStatus(`${state.selectedTable}번 테이블을 초기화했습니다.`);
+});
+
+document.getElementById('saveBtn').addEventListener('click', saveStorage);
+
+document.getElementById('downloadJsonBtn').addEventListener('click', ()=>{
+  const blob = new Blob([JSON.stringify({tables:state.tables}, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'seat-layout-1to11.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  setStatus('JSON 파일을 내보냈습니다.');
+});
+
+document.getElementById('uploadJson').addEventListener('change', (e)=>{
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ()=>{
+    try{
+      const data = JSON.parse(reader.result);
+      if(data.tables){
+        Object.keys(data.tables).forEach(k=> state.tables[k] = data.tables[k]);
+        renderAll();
+        setStatus('JSON 파일을 불러왔습니다.');
+      }
+    }catch(err){
+      setStatus('JSON 파일을 불러오지 못했습니다.');
+      alert('JSON 형식이 올바르지 않습니다.');
+    }
+  };
+  reader.readAsText(file, 'utf-8');
+});
+
+document.getElementById('downloadPngBtn').addEventListener('click', async ()=>{
+  const target = document.getElementById('captureArea');
+  setStatus('PNG를 생성하는 중입니다...');
+  const canvas = await html2canvas(target, {backgroundColor:'#ffffff', scale:2, useCORS:true});
+  const a = document.createElement('a');
+  a.href = canvas.toDataURL('image/png');
+  a.download = 'seat-layout-1to11.png';
+  a.click();
+  setStatus('PNG 파일을 저장했습니다.');
+});
+
+loadStorage();
+renderAll();
+</script>
+</body>
+</html>
