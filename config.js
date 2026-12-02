@@ -4,5 +4,5 @@
  *           비워 두면 시트 연결 없이 브라우저에만 저장됩니다.
  */
 window.SEAT_CONFIG = {
-  API_URL: ''
+  API_URL: 'https://script.google.com/macros/s/AKfycbz8bUQANTA5KZxZeUdqVGufFtWRxWShD_nQVqw38HXdP7Zf5mtp9m1pwVrPeBLq08jw/exec'
 };
