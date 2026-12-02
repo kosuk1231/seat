@@ -1,312 +1,542 @@
-<!DOCTYPE html>
+
+<!doctype html>
 <html lang="ko">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>좌석 배치 편집기 1~11번 테이블</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>1~11번 테이블 좌석 편집기</title>
 <style>
-  :root{
-    --navy:#153d7a;
-    --blue:#2f80d1;
-    --lightblue:#eef5ff;
-    --peach:#f8e4da;
-    --cream:#f4e7b8;
-    --bg:#f7f8fa;
-    --line:#d8e1ef;
-    --text:#183153;
-  }
-  *{box-sizing:border-box}
-  body{margin:0;font-family:"Pretendard","Noto Sans KR",system-ui,sans-serif;background:var(--bg);color:var(--text)}
-  .wrap{display:grid;grid-template-columns:360px 1fr;min-height:100vh}
-  .panel{background:#fff;border-right:1px solid var(--line);padding:20px;overflow:auto}
-  .canvas-wrap{padding:24px;overflow:auto}
-  h1{margin:0 0 10px;font-size:24px;color:var(--navy)}
-  .desc{margin:0 0 16px;color:#546b8c;line-height:1.5;font-size:14px}
-  .stage{width:min(760px,90%);margin:0 auto 28px;background:#edf3fb;border:4px solid var(--navy);color:var(--navy);border-radius:24px;text-align:center;font-weight:800;font-size:44px;line-height:1;padding:18px 20px}
-  .layout-title{font-size:30px;font-weight:800;color:var(--navy);margin:0 0 6px}
-  .layout-sub{font-size:16px;color:#6a7f9d;margin:0 0 22px}
-  .line{height:1px;background:var(--line);margin:16px 0 24px}
-  .rows{display:flex;flex-direction:column;gap:42px;align-items:center;min-width:1900px;padding:10px 0 30px}
-  .row{display:flex;gap:16px;justify-content:center;align-items:flex-start;flex-wrap:nowrap}
-  .table-shell{position:relative;width:300px;height:300px;flex:0 0 300px}
-  .table-node{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:170px;height:170px;border-radius:50%;border:4px solid var(--blue);background:var(--peach);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.05)}
-  .table-node.vip{background:var(--cream)}
-  .table-node.selected{outline:8px solid rgba(47,128,209,.15)}
-  .table-label{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:12px}
-  .table-label .num{font-size:44px;font-weight:900;color:var(--navy);line-height:1}
-  .table-label .meta{font-size:14px;color:#4b668d;font-weight:700;line-height:1.2}
-  .seat-dot{position:absolute;left:50%;top:50%;width:62px;min-height:54px;padding:5px 6px;border:3px dotted var(--blue);background:rgba(255,255,255,.98);border-radius:999px;transform-origin:center center;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--navy);font-weight:700;font-size:11px;line-height:1.12;white-space:normal;word-break:keep-all;overflow:hidden}
-  .seat-dot.small{font-size:10px}
-  .seat-dot.active{background:#eaf3ff;border-style:solid}
-  .field{margin-bottom:14px}
-  label{display:block;font-size:13px;font-weight:700;color:#4e6486;margin-bottom:6px}
-  select,input,textarea,button{font:inherit}
-  select,input,textarea{width:100%;padding:10px 12px;border:1px solid #cfd9e8;border-radius:10px;background:#fff}
-  textarea{min-height:72px;resize:vertical}
-  button{border:0;background:var(--navy);color:#fff;padding:10px 14px;border-radius:10px;font-weight:700;cursor:pointer}
-  button.secondary{background:#eef3fa;color:var(--navy);border:1px solid #cfd9e8}
-  .btns{display:flex;gap:8px;flex-wrap:wrap}
-  .seat-list{display:flex;flex-direction:column;gap:8px;max-height:58vh;overflow:auto;padding-right:4px}
-  .seat-item{display:grid;grid-template-columns:68px 1fr;gap:8px;align-items:center}
-  .seat-tag{font-size:12px;font-weight:800;color:var(--navy);background:#eef4ff;border-radius:8px;padding:8px 6px;text-align:center}
-  .hint{font-size:12px;color:#7a8ea9;line-height:1.45}
-  .status{margin-top:10px;font-size:12px;color:#5d7698}
-  @media (max-width: 1100px){
-    .wrap{grid-template-columns:1fr}
-    .panel{border-right:0;border-bottom:1px solid var(--line)}
-  }
+:root {
+  --navy: #163b75;
+  --blue: #347ec5;
+  --line: #dce6f2;
+  --text: #203956;
+  --green: #14825b;
+}
+* { box-sizing: border-box; }
+body { margin:0; background:#f4f7fb; color:var(--text); font-family:Pretendard,"Apple SD Gothic Neo","Noto Sans KR",sans-serif; }
+.app { display:grid; grid-template-columns:370px minmax(0,1fr); height:100vh; }
+.sidebar { background:white; border-right:1px solid var(--line); padding:20px; overflow-y:auto; }
+h1 { font-size:23px; margin:0 0 8px; color:var(--navy); }
+.intro { font-size:13px; line-height:1.6; color:#657d98; margin:0 0 18px; }
+.group { margin:15px 0; }
+label { font-size:13px; font-weight:700; display:block; margin-bottom:7px; color:#456280; }
+select,input,button { font:inherit; }
+select,input { border:1px solid #cddbec; border-radius:10px; padding:10px; width:100%; min-width:0; }
+button { border:none; border-radius:9px; background:var(--navy); color:white; font-size:13px; font-weight:700; padding:10px 12px; cursor:pointer; }
+button.alt { background:#eaf1fb; color:var(--navy); }
+.actions { display:flex; gap:7px; flex-wrap:wrap; }
+.hr { border:0; border-top:1px solid var(--line); margin:18px 0; }
+.seat-list { display:flex; flex-direction:column; gap:8px; max-height:43vh; overflow:auto; padding-right:4px; }
+.edit-seat { display:grid; grid-template-columns:55px 1fr; align-items:center; gap:6px; }
+.edit-seat input { padding:9px 7px; font-size:13px; }
+.idx { background:#eff5fc; border-radius:7px; padding:9px 2px; text-align:center; font-size:12px; font-weight:800; color:var(--navy); }
+.help { font-size:12px; line-height:1.55; color:#71849b; }
+.status { color:#277654; font-size:12px; margin-top:10px; min-height:16px; }
+.main { min-width:0; display:flex; flex-direction:column; overflow:hidden; padding:20px 22px; }
+.heading { display:flex; justify-content:space-between; gap:12px; align-items:center; }
+.heading h2 { color:var(--navy); font-size:24px; margin:0; }
+.legend { font-size:13px; color:#54708b; display:flex; gap:15px; align-items:center; white-space:nowrap; }
+.key { display:inline-block; border-radius:50%; width:12px; height:12px; background:#f7e4d8; border:2px solid #347ec5; margin-right:5px; }
+.key.done { background:#cef3e4; border-color:var(--green); }
+.stage { margin:15px auto 12px; width:min(460px,65%); text-align:center; padding:9px; background:#e8f1fc; border:3px solid var(--navy); border-radius:14px; color:var(--navy); font-weight:900; font-size:27px; }
+.scroll-top { height:20px; overflow-x:auto; overflow-y:hidden; flex:none; margin-top:3px; }
+.scroll-top-inner { height:1px; }
+.scroll-viewport { overflow-x:auto; overflow-y:auto; flex:1; min-height:0; border:1px solid #e1e8f2; border-radius:15px; background:#fff; scrollbar-gutter:stable; }
+.artboard { width:max-content; min-width:100%; padding:24px 25px 30px; }
+.tables-row { display:flex; justify-content:center; gap:20px; align-items:center; margin:8px 0 28px; }
+.tables-row:last-child { margin-bottom:0; }
+.table-wrap { position:relative; width:302px; height:302px; flex:0 0 302px; }
+.table-circle { position:absolute; width:162px; height:162px; left:50%; top:50%; transform:translate(-50%,-50%); background:#fae8df; border:3px solid var(--blue); border-radius:50%; display:flex; flex-direction:column; align-items:center; justify-content:center; cursor:pointer; gap:5px; color:var(--navy); }
+.table-circle.vip { background:#f8eabb; }
+.table-circle.done { background:#c9f0e0; border-color:var(--green); }
+.table-circle.selected { outline:5px solid rgba(42,123,205,.17); }
+.tn { font-size:43px; line-height:1; font-weight:900; }
+.count { font-size:13px; font-weight:700; }
+.table-name { font-size:17px; font-weight:850; max-width:145px; text-align:center; overflow-wrap:anywhere; line-height:1.15; color:#12396a; }
+.seat { position:absolute; left:50%; top:50%; transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))); width:68px; height:57px; border:2px dashed var(--blue); background:#fff; border-radius:15px; display:flex; align-items:center; justify-content:center; flex-direction:column; text-align:center; padding:3px; line-height:1.1; overflow:hidden; cursor:pointer; }
+.seat.filled { background:#e4f6ec; border-color:var(--green); border-style:solid; }
+.seat .number { font-size:10px; color:#66819c; font-weight:800; margin-bottom:2px; }
+.seat .cat { font-size:10px; color:#2a649f; font-weight:800; max-width:100%; overflow-wrap:anywhere; }
+.seat .who { font-size:11px; color:#193d75; font-weight:800; max-width:100%; overflow-wrap:anywhere; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
+.seat .empty { font-size:10px; color:#99a8b9; }
+.foot { display:flex; justify-content:space-between; gap:10px; font-size:12px; color:#7289a4; margin-top:9px; }
+.pill { border-radius:20px; padding:4px 9px; background:#ecf5ff; color:#2e6497; font-weight:800; font-size:12px; }
+.pill.complete { background:#d9f5e8; color:#08724d; }
+@media(max-width:900px) {
+  .app { display:block; height:auto; }
+  .sidebar { max-height:none; }
+  .main { height:85vh; padding:15px; }
+  .heading { flex-wrap:wrap; }
+  .seat-list { max-height:340px; }
+  .scroll-viewport { min-height:350px; }
+}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <aside class="panel">
-    <h1>좌석 배치 편집기</h1>
-    <p class="desc">앞줄은 <strong>1~5번 테이블</strong>, 둘째 줄은 <strong>6~11번 테이블</strong>입니다. 모든 테이블의 좌석 이름을 입력할 수 있습니다.</p>
+<div class="app">
+  <aside class="sidebar">
+    <h1>테이블 좌석 편집기</h1>
+    <p class="intro">
+      앞줄 1~5번 / 둘째 줄 6~11번.
+      <b>테이블별 이름</b>(예: 2번 테이블 = 내빈석)과
+      좌석별 성함을 입력할 수 있습니다.
+      기존 저장된 좌석 정보는 유지됩니다.
+    </p>
 
-    <div class="field">
+    <div class="group">
       <label for="tableSelect">편집할 테이블</label>
       <select id="tableSelect"></select>
     </div>
 
-    <div class="field">
-      <label for="seatCount">좌석 수</label>
-      <input id="seatCount" type="number" min="1" max="16" />
+    <div class="group">
+      <label for="tableName">테이블명 (예: 내빈석)</label>
+      <input id="tableName" type="text" maxlength="40" placeholder="예: 내빈석">
     </div>
 
-    <div class="field btns">
-      <button id="applyCountBtn">좌석 수 적용</button>
-      <button id="resetTableBtn" class="secondary">현재 테이블 초기화</button>
+    <div class="group">
+      <label for="seatCount">좌석 수 (1~16석)</label>
+      <input id="seatCount" type="number" min="1" max="16">
     </div>
 
-    <div class="line"></div>
+    <div class="actions">
+      <button id="applyCount">좌석 수 적용</button>
+      <button class="alt" id="reset">현재 테이블 초기화</button>
+    </div>
 
-    <div class="field">
-      <label>좌석별 이름 입력</label>
+    <hr class="hr">
+
+    <div class="group">
+      <label>좌석별 성함 / 배정명</label>
       <div id="seatList" class="seat-list"></div>
     </div>
 
-    <div class="line"></div>
+    <div class="group">
+      <span id="tableProgress" class="pill">0 / 10석 배정</span>
+    </div>
 
-    <div class="btns">
-      <button id="saveBtn">브라우저에 저장</button>
-      <button id="downloadJsonBtn" class="secondary">JSON 내보내기</button>
-      <button id="downloadPngBtn" class="secondary">PNG 저장</button>
+    <hr class="hr">
+
+    <div class="actions">
+      <button id="save">브라우저 저장</button>
+      <button class="alt" id="export">JSON 백업</button>
+      <button class="alt" id="png">전체 PNG 저장</button>
     </div>
-    <div class="field" style="margin-top:12px;">
-      <label for="uploadJson">JSON 불러오기</label>
-      <input id="uploadJson" type="file" accept="application/json" />
+
+    <div class="group">
+      <label for="import">기존 JSON 불러오기</label>
+      <input id="import" type="file" accept="application/json">
     </div>
-    <p class="hint">- 좌석 번호는 12시 방향부터 시계 방향입니다.<br>- 이름이 길면 화면에서 자동으로 2줄 이상 줄바꿈됩니다.<br>- PNG 저장은 현재 보이는 배치도를 이미지로 저장합니다.</p>
-    <p id="status" class="status">준비 완료</p>
+
+    <p class="help">
+      이름/배정명에 내용이 있는 좌석은 초록색으로 표시됩니다.
+      <b>테이블의 전체 좌석이 배정되면 테이블 전체가 초록색</b>으로 바뀝니다.
+      변경 사항은 이 브라우저에 자동 저장됩니다.
+      <br>
+      상단 가로 스크롤바 또는 배치도 위에서 Shift+휠로 좌우 이동할 수 있습니다.
+    </p>
+
+    <div id="status" class="status"></div>
   </aside>
 
-  <main class="canvas-wrap">
-    <div class="layout-title">내빈 테이블 좌석 배치도</div>
-    <div class="layout-sub">앞줄: 1~5번 테이블 · 둘째 줄: 6~11번 테이블</div>
-    <div class="stage">무대</div>
-    <div class="line"></div>
+  <main class="main">
+    <div class="heading">
+      <h2>내빈 테이블 좌석 배치도</h2>
+      <div class="legend">
+        <span><i class="key"></i>배정 중</span>
+        <span><i class="key done"></i>배정 완료</span>
+        <span id="totalProgress" class="pill"></span>
+      </div>
+    </div>
 
-    <div id="captureArea" style="background:#fff;border-radius:20px;padding:28px;box-shadow:0 8px 30px rgba(0,0,0,.04);">
-      <div class="rows" id="rows"></div>
+    <div class="stage">무대</div>
+
+    <div id="topScroll" class="scroll-top" aria-label="가로 이동 스크롤">
+      <div id="topInner" class="scroll-top-inner"></div>
+    </div>
+
+    <div id="viewport" class="scroll-viewport">
+      <div id="artboard" class="artboard">
+        <div id="rows"></div>
+      </div>
+    </div>
+
+    <div class="foot">
+      <span>무대 기준 앞줄: 1~5번 | 둘째 줄: 6~11번</span>
+      <span>위쪽 스크롤바로 바로 좌우 이동 가능</span>
     </div>
   </main>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <script>
-const STORAGE_KEY = 'sasw_seat_editor_1_to_11_v1';
-const defaultSeatCount = 10;
+(()=>{
+'use strict';
 
-const state = {
-  selectedTable: 1,
-  tables: {}
-};
+const KEY='sasw_seat_editor_1_to_11_v1';
+const MAX=16;
+const rows=[[1,2,3,4,5],[6,7,8,9,10,11]];
+const $=id=>document.getElementById(id);
+let selected=1;
+const tables={};
+const blank=()=>({label:'',name:''});
 
 for(let i=1;i<=11;i++){
-  state.tables[i] = { seatCount: defaultSeatCount, seats: Array.from({length: defaultSeatCount}, ()=>'') };
+  tables[i]={
+    seatCount:10,
+    tableName:'',
+    seats:Array.from({length:10},blank)
+  };
 }
 
-const rowMap = [ [1,2,3,4,5], [6,7,8,9,10,11] ];
+function sanitizeSeat(v){
+  if(typeof v==='string')return {label:'',name:v};
+  if(v&&typeof v==='object')
+    return {
+      label:String(v.label??v.category??''),
+      name:String(v.name??v.value??'')
+    };
+  return blank();
+}
 
-const tableSelect = document.getElementById('tableSelect');
-const seatCountInput = document.getElementById('seatCount');
-const seatList = document.getElementById('seatList');
-const rowsEl = document.getElementById('rows');
-const statusEl = document.getElementById('status');
+function normalizeTable(t){
+  let count=Math.max(1,Math.min(MAX,Number(t?.seatCount)||10));
+  let seats=Array.isArray(t?.seats)?
+    t.seats.slice(0,count).map(sanitizeSeat):[];
+  while(seats.length<count)seats.push(blank());
+  return {
+    seatCount:count,
+    seats,
+    tableName:String(t?.tableName??t?.name??'')
+  };
+}
 
-function setStatus(msg){ statusEl.textContent = msg; }
+function loadData(data){
+  if(!data||typeof data!=='object'||!data.tables)return false;
+  for(let i=1;i<=11;i++)
+    if(data.tables[i])
+      tables[i]=normalizeTable(data.tables[i]);
+  if(Number(data.selectedTable)>=1&&Number(data.selectedTable)<=11)
+    selected=Number(data.selectedTable);
+  return true;
+}
 
-function loadStorage(){
+try{
+  let raw=localStorage.getItem(KEY);
+  if(raw)loadData(JSON.parse(raw));
+}catch(e){}
+
+function persist(msg='자동 저장되었습니다'){
   try{
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if(!raw) return;
-    const parsed = JSON.parse(raw);
-    if(parsed && parsed.tables){
-      Object.assign(state.tables, parsed.tables);
-      if(parsed.selectedTable) state.selectedTable = parsed.selectedTable;
-    }
-  }catch(e){ console.warn(e); }
-}
-
-function saveStorage(){
-  localStorage.setItem(STORAGE_KEY, JSON.stringify({ selectedTable: state.selectedTable, tables: state.tables }));
-  setStatus('브라우저에 저장되었습니다.');
-}
-
-function ensureSeatArray(tableNo){
-  const table = state.tables[tableNo];
-  const count = Number(table.seatCount)||defaultSeatCount;
-  if(!Array.isArray(table.seats)) table.seats = [];
-  while(table.seats.length < count) table.seats.push('');
-  table.seats = table.seats.slice(0, count);
-}
-
-function renderSelect(){
-  tableSelect.innerHTML = '';
-  for(let i=1;i<=11;i++){
-    const opt = document.createElement('option');
-    opt.value = i;
-    opt.textContent = `${i}번 테이블`;
-    if(i===state.selectedTable) opt.selected = true;
-    tableSelect.appendChild(opt);
+    localStorage.setItem(
+      KEY,
+      JSON.stringify({selectedTable:selected,tables})
+    );
+    $('status').textContent=msg;
+  }catch(e){
+    $('status').textContent='브라우저 저장 실패: JSON 백업을 이용해주세요';
   }
 }
 
-function renderSeatEditor(){
-  const table = state.tables[state.selectedTable];
-  ensureSeatArray(state.selectedTable);
-  seatCountInput.value = table.seatCount;
-  seatList.innerHTML = '';
-  table.seats.forEach((name, idx)=>{
-    const item = document.createElement('div');
-    item.className = 'seat-item';
-    const tag = document.createElement('div');
-    tag.className = 'seat-tag';
-    tag.textContent = `좌석 ${String(idx+1).padStart(2,'0')}`;
-    const input = document.createElement('input');
-    input.type = 'text';
-    input.placeholder = '이름 입력';
-    input.value = name;
-    input.addEventListener('input', ()=>{
-      table.seats[idx] = input.value;
-      renderLayout();
-    });
-    item.appendChild(tag);
-    item.appendChild(input);
-    seatList.appendChild(item);
-  });
+function isFilled(s){
+  return String(s.name).trim().length>0;
 }
 
-function createSeatDot(name, idx, total, isActive){
-  const angle = (-90 + (360/total)*idx) * Math.PI/180;
-  const radius = total <= 6 ? 96 : total <= 10 ? 116 : 126;
-  const x = Math.cos(angle)*radius;
-  const y = Math.sin(angle)*radius;
-  const dot = document.createElement('div');
-  dot.className = 'seat-dot' + ((name && name.length > 10) ? ' small':'') + (isActive ? ' active':'');
-  dot.style.transform = `translate(calc(-50% + ${x}px), calc(-50% + ${y}px))`;
-  dot.innerHTML = `<div><div style="font-size:10px;font-weight:800;color:#4f6d99;margin-bottom:2px;">좌석 ${String(idx+1).padStart(2,'0')}</div><div>${(name||'이름 입력').replace(/\n/g,'<br>')}</div></div>`;
-  return dot;
+function progress(i){
+  let t=tables[i],
+      filled=t.seats.filter(isFilled).length;
+  return {
+    filled,
+    count:t.seatCount,
+    done:filled===t.seatCount
+  };
+}
+
+function renderSelect(){
+  let sel=$('tableSelect');
+  sel.replaceChildren();
+  for(let i=1;i<=11;i++){
+    let o=new Option(
+      i+'번 테이블'+(tables[i].tableName?' · '+tables[i].tableName:''),
+      i,
+      i===selected,
+      i===selected
+    );
+    sel.add(o);
+  }
+}
+
+function renderEditor(){
+  let t=tables[selected];
+  $('seatCount').value=t.seatCount;
+  $('tableName').value=t.tableName||'';
+  let list=$('seatList');
+  list.replaceChildren();
+
+  t.seats.forEach((seat,index)=>{
+    let item=document.createElement('div');
+    item.className='edit-seat';
+
+    let n=document.createElement('span');
+    n.className='idx';
+    n.textContent=String(index+1).padStart(2,'0');
+
+    let input=document.createElement('input');
+    input.placeholder='성함 / 배정명 입력';
+    input.value=seat.name;
+    input.setAttribute(
+      'aria-label',
+      `${selected}번 테이블 ${index+1}번 좌석 성함`
+    );
+    input.addEventListener('input',()=>{
+      seat.name=input.value;
+      renderLayout();
+      persist();
+    });
+
+    item.append(n,input);
+    list.appendChild(item);
+  });
+
+  let p=progress(selected);
+  $('tableProgress').textContent=
+    `${p.filled} / ${p.count}석 배정 ${p.done?'· 완료':''}`;
+  $('tableProgress').className='pill'+(p.done?' complete':'');
+}
+
+function makeSeat(i,index,total,s){
+  let angle=(-90+index*360/total)*Math.PI/180;
+  let radius=118;
+  let e=document.createElement('div');
+  e.className='seat'+(isFilled(s)?' filled':'');
+  e.style.setProperty(
+    '--x',
+    Math.round(Math.cos(angle)*radius)+'px'
+  );
+  e.style.setProperty(
+    '--y',
+    Math.round(Math.sin(angle)*radius)+'px'
+  );
+
+  let num=document.createElement('div');
+  num.className='number';
+  num.textContent=`좌석 ${String(index+1).padStart(2,'0')}`;
+  e.appendChild(num);
+
+  let who=document.createElement('div');
+  who.className=isFilled(s)?'who':'empty';
+  who.textContent=isFilled(s)?s.name:'이름 입력';
+  e.appendChild(who);
+
+  e.title=`${i}번 테이블 ${index+1}번 좌석 ${s.label} ${s.name}`;
+  e.addEventListener('click',()=>{
+    selected=i;
+    renderAll();
+    let inputs=$('seatList').querySelectorAll('input');
+    inputs[index]?.focus();
+  });
+  return e;
 }
 
 function renderLayout(){
-  rowsEl.innerHTML = '';
-  rowMap.forEach((rowNums, rowIndex)=>{
-    const row = document.createElement('div');
-    row.className = 'row';
-    rowNums.forEach(tableNo=>{
-      const table = state.tables[tableNo];
-      ensureSeatArray(tableNo);
-      const shell = document.createElement('div');
-      shell.className = 'table-shell';
-      const node = document.createElement('div');
-      node.className = 'table-node' + (tableNo===3 ? ' vip':'') + (tableNo===state.selectedTable ? ' selected':'');
-      node.addEventListener('click', ()=>{
-        state.selectedTable = tableNo;
+  let root=$('rows');
+  root.replaceChildren();
+  let totalFilled=0,totalSeats=0;
+
+  rows.forEach((rowNums)=>{
+    let row=document.createElement('div');
+    row.className='tables-row';
+
+    rowNums.forEach(i=>{
+      let t=tables[i],p=progress(i);
+      totalFilled+=p.filled;
+      totalSeats+=p.count;
+
+      let wrap=document.createElement('div');
+      wrap.className='table-wrap';
+
+      let circle=document.createElement('div');
+      circle.className='table-circle'
+        +(i===3?' vip':'')
+        +(p.done?' done':'')
+        +(selected===i?' selected':'');
+
+      let no=document.createElement('div');
+      no.className='tn';
+      no.textContent=i+'번';
+
+      let count=document.createElement('div');
+      count.className='count';
+      count.textContent=`${p.filled}/${p.count}석 배정`;
+
+      circle.append(no);
+
+      if(t.tableName){
+        let title=document.createElement('div');
+        title.className='table-name';
+        title.textContent=t.tableName;
+        circle.appendChild(title);
+      }
+
+      circle.append(count);
+      circle.addEventListener('click',()=>{
+        selected=i;
         renderAll();
       });
-      const label = document.createElement('div');
-      label.className = 'table-label';
-      label.innerHTML = `<div class="num">${tableNo}번</div><div class="meta">${table.seatCount}석</div>`;
-      node.appendChild(label);
-      shell.appendChild(node);
-      table.seats.forEach((name, idx)=> shell.appendChild(createSeatDot(name, idx, table.seatCount, tableNo===state.selectedTable)));
-      row.appendChild(shell);
+
+      wrap.appendChild(circle);
+      t.seats.forEach((s,k)=>
+        wrap.appendChild(makeSeat(i,k,t.seatCount,s))
+      );
+      row.appendChild(wrap);
     });
-    rowsEl.appendChild(row);
+
+    root.appendChild(row);
   });
+
+  $('totalProgress').textContent=
+    `전체 ${totalFilled}/${totalSeats}석`;
+
+  let p=progress(selected);
+  $('tableProgress').textContent=
+    `${p.filled} / ${p.count}석 배정 ${p.done?'· 완료':''}`;
+  $('tableProgress').className='pill'+(p.done?' complete':'');
+  syncScrollbar();
 }
 
 function renderAll(){
   renderSelect();
-  renderSeatEditor();
+  renderEditor();
   renderLayout();
 }
 
-tableSelect.addEventListener('change', ()=>{
-  state.selectedTable = Number(tableSelect.value);
-  renderAll();
+function syncScrollbar(){
+  let vp=$('viewport'),
+      inner=$('topInner');
+  inner.style.width=vp.scrollWidth+'px';
+}
+
+let busy=false;
+
+$('topScroll').addEventListener('scroll',()=>{
+  if(busy)return;
+  busy=true;
+  $('viewport').scrollLeft=$('topScroll').scrollLeft;
+  busy=false;
 });
 
-document.getElementById('applyCountBtn').addEventListener('click', ()=>{
-  const count = Math.max(1, Math.min(16, Number(seatCountInput.value)||defaultSeatCount));
-  state.tables[state.selectedTable].seatCount = count;
-  ensureSeatArray(state.selectedTable);
-  renderAll();
-  setStatus(`${state.selectedTable}번 테이블 좌석 수를 ${count}석으로 적용했습니다.`);
+$('viewport').addEventListener('scroll',()=>{
+  if(busy)return;
+  busy=true;
+  $('topScroll').scrollLeft=$('viewport').scrollLeft;
+  busy=false;
 });
 
-document.getElementById('resetTableBtn').addEventListener('click', ()=>{
-  state.tables[state.selectedTable] = { seatCount: defaultSeatCount, seats: Array.from({length: defaultSeatCount}, ()=>'') };
-  renderAll();
-  setStatus(`${state.selectedTable}번 테이블을 초기화했습니다.`);
+$('viewport').addEventListener('wheel',e=>{
+  if(e.shiftKey){
+    e.preventDefault();
+    $('viewport').scrollLeft+=e.deltaY||e.deltaX;
+  }
+},{passive:false});
+
+window.addEventListener('resize',syncScrollbar);
+
+$('tableName').addEventListener('input',e=>{
+  tables[selected].tableName=e.target.value;
+  renderSelect();
+  renderLayout();
+  persist();
 });
 
-document.getElementById('saveBtn').addEventListener('click', saveStorage);
+$('tableSelect').addEventListener('change',e=>{
+  selected=Number(e.target.value);
+  renderAll();
+  persist();
+});
 
-document.getElementById('downloadJsonBtn').addEventListener('click', ()=>{
-  const blob = new Blob([JSON.stringify({tables:state.tables}, null, 2)], {type:'application/json'});
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'seat-layout-1to11.json';
+$('applyCount').addEventListener('click',()=>{
+  tables[selected]=normalizeTable({
+    ...tables[selected],
+    seatCount:Number($('seatCount').value)
+  });
+  renderAll();
+  persist('좌석 수를 변경했습니다');
+});
+
+$('reset').addEventListener('click',()=>{
+  if(!confirm(`${selected}번 테이블 좌석 정보를 초기화할까요?`))
+    return;
+  tables[selected]=normalizeTable({seatCount:10,seats:[]});
+  renderAll();
+  persist('현재 테이블을 초기화했습니다');
+});
+
+$('save').addEventListener('click',()=>
+  persist('저장되었습니다')
+);
+
+function download(blob,name){
+  let url=URL.createObjectURL(blob),
+      a=document.createElement('a');
+  a.href=url;
+  a.download=name;
+  document.body.append(a);
   a.click();
-  URL.revokeObjectURL(a.href);
-  setStatus('JSON 파일을 내보냈습니다.');
+  a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+
+$('export').addEventListener('click',()=>
+  download(
+    new Blob(
+      [JSON.stringify({selectedTable:selected,tables},null,2)],
+      {type:'application/json'}
+    ),
+    '좌석배치도_1-11_백업.json'
+  )
+);
+
+$('import').addEventListener('change',async e=>{
+  let file=e.target.files?.[0];
+  if(!file)return;
+  try{
+    if(!loadData(JSON.parse(await file.text())))
+      throw Error('형식 오류');
+    renderAll();
+    persist('JSON을 불러왔습니다');
+  }catch(err){
+    alert('좌석 배치 JSON을 읽을 수 없습니다.');
+  }
+  e.target.value='';
 });
 
-document.getElementById('uploadJson').addEventListener('change', (e)=>{
-  const file = e.target.files[0];
-  if(!file) return;
-  const reader = new FileReader();
-  reader.onload = ()=>{
-    try{
-      const data = JSON.parse(reader.result);
-      if(data.tables){
-        Object.keys(data.tables).forEach(k=> state.tables[k] = data.tables[k]);
-        renderAll();
-        setStatus('JSON 파일을 불러왔습니다.');
-      }
-    }catch(err){
-      setStatus('JSON 파일을 불러오지 못했습니다.');
-      alert('JSON 형식이 올바르지 않습니다.');
-    }
-  };
-  reader.readAsText(file, 'utf-8');
+$('png').addEventListener('click',async()=>{
+  if(typeof html2canvas==='undefined'){
+    alert('이미지 저장 기능을 불러오지 못했습니다. 인터넷 연결을 확인해주세요.');
+    return;
+  }
+  try{
+    $('status').textContent='이미지 생성 중';
+    let canvas=await html2canvas($('artboard'),{
+      backgroundColor:'#fff',
+      scale:2,
+      scrollX:0,
+      scrollY:0,
+      windowWidth:$('artboard').scrollWidth
+    });
+    canvas.toBlob(blob=>{
+      if(blob)
+        download(blob,'좌석배치도_1-11.png');
+      $('status').textContent='이미지를 저장했습니다';
+    },'image/png');
+  }catch(err){
+    alert('이미지 저장에 실패했습니다');
+  }
 });
 
-document.getElementById('downloadPngBtn').addEventListener('click', async ()=>{
-  const target = document.getElementById('captureArea');
-  setStatus('PNG를 생성하는 중입니다...');
-  const canvas = await html2canvas(target, {backgroundColor:'#ffffff', scale:2, useCORS:true});
-  const a = document.createElement('a');
-  a.href = canvas.toDataURL('image/png');
-  a.download = 'seat-layout-1to11.png';
-  a.click();
-  setStatus('PNG 파일을 저장했습니다.');
-});
-
-loadStorage();
 renderAll();
+new ResizeObserver(syncScrollbar).observe($('artboard'));
+})();
 </script>
 </body>
 </html>
